@@ -1,0 +1,30 @@
+name: Verify the rectangle search bound
+on:
+  push:
+    branches: [ci/verify-inradius-bound]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Compare the same rectangle before and after
+        run: |
+          git fetch --depth=1 origin c42103e00ff06eda287d25a0980541bb107571d9
+          git show FETCH_HEAD:polylabel.js > baseline.mjs
+          node --input-type=module <<'JS'
+          import original from './baseline.mjs';
+          import patched from './polylabel.js';
+          import assert from 'node:assert/strict';
+          const polygon = [[[0, 0], [32, 0], [32, 2], [0, 2]]];
+          const before = original(polygon, 0.001, true);
+          const after = patched(polygon, 0.001, true);
+          assert.deepEqual(after, before);
+          JS
