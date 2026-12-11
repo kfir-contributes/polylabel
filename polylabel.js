@@ -80,9 +80,13 @@ export default function polylabel(polygon, precision = 1.0, debug = false) {
 
     // cover polygon with initial cells
     let h = cellSize / 2;
-    for (let x = minX; x < maxX; x += cellSize) {
-        for (let y = minY; y < maxY; y += cellSize) {
-            potentiallyQueue(x + h, y + h, h, null);
+    // An inscribed circle must fit across the shorter side of the bounding box.
+    // If a seed already attains that radius, the queue cannot improve on it.
+    if (bestCell.d < Math.min(width, height) / 2) {
+        for (let x = minX; x < maxX; x += cellSize) {
+            for (let y = minY; y < maxY; y += cellSize) {
+                potentiallyQueue(x + h, y + h, h, null);
+            }
         }
     }
 

@@ -48,3 +48,11 @@ test('returns a boundary point at coarse precision', () => {
     const box = [[[2, 2], [0, 2], [0, 0], [2, 0]]];
     assert.deepEqual(polylabel(box, 2), Object.assign([0, 0], {distance: 0}));
 });
+
+test('stops searching when a seed reaches the maximum inscribed radius', (t) => {
+    const log = t.mock.method(console, 'log', () => {});
+    const ring = [[0, 0], [32, 0], [32, 2], [0, 2]];
+    const p = polylabel([ring], 0.001, true);
+    assert.deepEqual(p, Object.assign([16, 1], {distance: 1}));
+    assert.match(log.mock.calls.at(-1).arguments[0], /^num probes: 2\n/);
+});
